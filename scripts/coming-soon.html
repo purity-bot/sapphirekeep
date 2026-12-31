@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="sk-landing" content="coming-soon">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="sapphirekeep is coming soon. Alpha testers: open the link in your invite.">
+<meta property="og:site_name" content="sapphirekeep">
+<meta property="og:title" content="sapphirekeep · coming soon">
+<meta property="og:description" content="The public site is on its way. Alpha testers: open the link in your invite.">
+<meta name="twitter:card" content="summary">
+<title>sapphirekeep · coming soon</title>
+<style>
+  :root { --bg: #0b0a1a; --ink: #f2f1fb; --dim: #a9a6c6; --edge: rgba(255,255,255,.12); --gem: #5b7cff; --gem2: #c06bff; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6f5fb; --ink: #15132b; --dim: #57547a; --edge: rgba(0,0,0,.12); } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(91,124,255,.22), transparent 60%), radial-gradient(900px 600px at 110% 110%, rgba(192,107,255,.18), transparent 60%), var(--bg);
+    color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { width: min(520px, 100%); text-align: center; }
+  .gem { width: 72px; height: 72px; margin: 0 auto 22px; }
+  h1 { margin: 0 0 6px; font-size: clamp(30px, 7vw, 40px); font-weight: 700; letter-spacing: -.02em; }
+  h1 span { color: var(--dim); font-weight: 600; }
+  p { margin: 0 0 22px; color: var(--dim); }
+  .card { border: 1px solid var(--edge); border-radius: 18px; padding: 20px 22px; background: rgba(255,255,255,.03); text-align: left; }
+  .card b { display: block; margin-bottom: 4px; }
+  .card p { margin: 0 0 14px; font-size: 15px; }
+  a.btn { display: inline-block; padding: 11px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; }
+  a.btn:focus-visible { outline: 3px solid var(--gem); outline-offset: 3px; }
+  footer { margin-top: 26px; font-size: 13px; color: var(--dim); }
+  @media (prefers-reduced-motion: no-preference) { .gem { animation: float 6s ease-in-out infinite; } @keyframes float { 50% { transform: translateY(-6px); } } }
+</style>
+</head>
+<body>
+<main>
+  <svg class="gem" viewBox="0 0 64 64" role="img" aria-label="sapphirekeep">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7cff"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>
+    <path d="M32 4 56 22 32 60 8 22Z" fill="url(#g)"/><path d="M8 22h48M20 22l12 38 12-38M20 22l12-18 12 18" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>
+  <h1>sapphirekeep <span>is coming soon</span></h1>
+  <p>The public site is on its way.</p>
+  <div class="card">
+    <b>Alpha testers</b>
+    <p>Open the link in your invite, scan the QR on your card, or go to the Alpha and type your code.</p>
+    <a class="btn" href="./alpha/">Open the Alpha</a>
+  </div>
+  <footer>© sapphirekeep</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+# sapphirekeep · publish to GitHub Pages (3.24.5)
+# Every push to main that changes the site, the Alpha site or a database update publishes:
+#   1. new database updates run on Supabase (only the ones the database hasn't recorded yet)
+#   2. your site goes to the root of your Pages address and the Alpha build to /alpha/
+#   3. only when you ask (Actions → Publish → Run workflow): the Alpha round moves forward, or the channel or banner changes
+# Setup once: see PUBLISHING.md (Settings → Pages → Source: GitHub Actions; secret SUPABASE_DB_URL).
+name: Publish
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'site.zip', 'alpha/**', 'alpha.zip', 'supabase/migrations/**', 'scripts/**', '.github/workflows/publish.yml']
+  workflow_dispatch:
+    inputs:
+      alpha_round:
+        description: 'Move the Alpha round forward (testers on the old Alpha build are asked to open the new one)'
+        type: boolean
+        default: false
+      channel:
+        description: 'Release channel shown to every build'
+        type: choice
+        options: [keep, alpha, beta, public]
+        default: keep
+      message:
+        description: 'Banner message for the update (optional, up to 280 characters)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  database:
+    name: Run new database updates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apply updates Supabase hasn't recorded
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: bash scripts/migrate.sh
+
+  build:
+    name: Put the site and the Alpha build together
+    needs: database
+    runs-on: ubuntu-latest
+    outputs:
+      has_site: ${{ steps.look.outputs.has_site }}
+      base_url: ${{ steps.pages.outputs.base_url }}
+      alpha_gen: ${{ steps.assemble.outputs.alpha_gen }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        name: Look for an exported site
+        run: |
+          if [ -f site/index.html ] || [ -f site.zip ] || [ -f alpha/index.html ] || [ -f alpha.zip ]; then echo "has_site=true" >> "$GITHUB_OUTPUT"
+          else echo "No site yet: add your exported site as site/ or site.zip, or only the Alpha build as alpha/ (see PUBLISHING.md). The database updates still ran." >> "$GITHUB_STEP_SUMMARY"; fi
+      - id: pages
+        if: steps.look.outputs.has_site == 'true'
+        uses: actions/configure-pages@v6
+      - id: assemble
+        if: steps.look.outputs.has_site == 'true'
+        name: Assemble _site (site at /, Alpha at /alpha/)
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: bash scripts/assemble.sh
+      - if: steps.look.outputs.has_site == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: needs.build.outputs.has_site == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    name: Move the release forward (only when you ask)
+    needs: [build, deploy]
+    if: github.event_name == 'workflow_dispatch' && (inputs.alpha_round || inputs.channel != 'keep' || inputs.message != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Update the release every build checks
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          ALPHA_ROUND: ${{ inputs.alpha_round }}
+          CHANNEL: ${{ inputs.channel }}
+          MESSAGE: ${{ inputs.message }}
+          BASE_URL: ${{ needs.build.outputs.base_url }}
+          ALPHA_BUILD_GEN: ${{ needs.build.outputs.alpha_gen }}
+        run: bash scripts/release.sh
