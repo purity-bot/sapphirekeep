@@ -86,7 +86,7 @@ def read(folder):
         except Exception: warn(f'{folder}: the saved site data could not be read')
     S = data.get('site', {}) if isinstance(data, dict) else {}
     return {'channel': m.group(1) if m else None, 'gen': int(m.group(2)) if m else None, 'version': m.group(3) if m else None,
-            'supabase': ((S.get('social') or {}).get('url') or '').rstrip('/'), 'alpha_url': ((S.get('alpha') or {}).get('url') or ''),
+            'supabase': ((S.get('social') or {}).get('url') or '').rstrip('/'), 'anon': ((S.get('social') or {}).get('anonKey') or '').strip(), 'alpha_url': ((S.get('alpha') or {}).get('url') or ''),
             'sw': os.path.exists(os.path.join(folder, 'sw.js')), 'size': sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(folder) for f in fs)}
 site = read(out)
 landing = '<meta name="sk-landing"' in open(os.path.join(out, 'index.html'), encoding='utf-8').read()
@@ -106,6 +106,13 @@ if has_alpha:
     if not al['supabase']: warn('The Alpha site has no Supabase project connected, so the invite door can’t check codes. Connect Supabase in the Alpha app’s Dev tools, then export again.')
     for who in (site, al):
         if base and who['alpha_url'] and who['alpha_url'].rstrip('/') != base + '/alpha': warn(f"Invite links point to {who['alpha_url']}; this Pages site serves the Alpha build at {base}/alpha/. Set Dev tools → Alpha → address and export again.")
+    # 3.27.1 the coming-soon page asks the Alpha's own Supabase project whether the Alpha is open to everyone (the public key only)
+    if landing:
+        if re.fullmatch(r'https://[a-z0-9]{10,40}\.supabase\.co', al['supabase'] or '') and re.fullmatch(r'[A-Za-z0-9._-]{20,400}', al['anon'] or ''):
+            ip = os.path.join(out, 'index.html'); h = open(ip, encoding='utf-8').read()
+            h = h.replace('<meta name="sk-landing" content="coming-soon">', f'<meta name="sk-landing" content="coming-soon">\n<meta name="sk-alpha-server" content="{al["supabase"]} {al["anon"]}">', 1)
+            open(ip, 'w', encoding='utf-8').write(h); say('Coming-soon page: shows when the Alpha is open to everyone.')
+        elif al['supabase']: warn('The coming-soon page can only check whether the Alpha is open to everyone with a project address like https://abcd.supabase.co; it shows the invite card.')
     if base and not site['alpha_url'] and not al['alpha_url'] and not landing: warn(f'No Alpha address is set, so invites point at the file. Set Dev tools → Alpha → address to {base}/alpha/ and export again.')
 else:
     say('Alpha: none this time (add alpha/ or alpha.zip to publish it at /alpha/).')

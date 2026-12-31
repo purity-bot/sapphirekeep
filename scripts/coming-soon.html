@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="sk-landing" content="coming-soon">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'sha256-RQkBvkDVTf/TolqhJqyv0WAmNK5Dco2f0QN6NzlkmqY='; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="sapphirekeep is coming soon. Alpha testers: open the link in your invite.">
@@ -31,6 +31,7 @@
   .card p { margin: 0 0 14px; font-size: 15px; }
   a.btn { display: inline-block; padding: 11px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; }
   a.btn:focus-visible { outline: 3px solid var(--gem); outline-offset: 3px; }
+  .card.open { border-color: rgba(192,107,255,.55); background: linear-gradient(135deg, rgba(91,124,255,.12), rgba(192,107,255,.1)); }
   footer { margin-top: 26px; font-size: 13px; color: var(--dim); }
   @media (prefers-reduced-motion: no-preference) { .gem { animation: float 6s ease-in-out infinite; } @keyframes float { 50% { transform: translateY(-6px); } } }
 </style>
@@ -43,12 +44,23 @@
   </svg>
   <h1>sapphirekeep <span>is coming soon</span></h1>
   <p>The public site is on its way.</p>
-  <div class="card">
-    <b>Alpha testers</b>
-    <p>Open the link in your invite, scan the QR on your card, or go to the Alpha and type your code.</p>
-    <a class="btn" href="./alpha/">Open the Alpha</a>
+  <div class="card" id="alpha-card">
+    <b id="alpha-h">Alpha testers</b>
+    <p id="alpha-p">Open the link in your invite, scan the QR on your card, or go to the Alpha and type your code.</p>
+    <a class="btn" id="alpha-a" href="./alpha/">Open the Alpha</a>
   </div>
   <footer>© sapphirekeep</footer>
 </main>
+<script>(function () { var m = document.querySelector('meta[name="sk-alpha-server"]'); if (!m || !window.fetch) return; var p = m.content.split(' '); if (p.length !== 2) return;
+  var h = { apikey: p[1], 'Content-Type': 'application/json' }; if (/^eyJ/.test(p[1])) h.Authorization = 'Bearer ' + p[1];
+  fetch(p[0] + '/rest/v1/rpc/alpha_public', { method: 'POST', headers: h, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
+    if (!w || w.open !== true) return; var bits = [];
+    if (w.closes_at) bits.push('until ' + new Date(w.closes_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }));
+    if (typeof w.left === 'number') bits.push(w.left + ' seat' + (w.left === 1 ? '' : 's') + ' left');
+    document.getElementById('alpha-card').className = 'card open'; document.getElementById('alpha-h').textContent = 'The Alpha is open to everyone';
+    document.getElementById('alpha-p').textContent = 'Join the test build now, no invite code needed' + (bits.length ? ' (' + bits.join(', ') + ')' : '') + '. Have a code? It works there too.';
+    document.getElementById('alpha-a').textContent = 'Join the Alpha';
+  }).catch(function () { /* stays the invite card */ });
+})();</script>
 </body>
 </html>
