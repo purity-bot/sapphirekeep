@@ -85,6 +85,7 @@ insert into public.iq_rules (kind, points, max_points, daily_cap) values
   ('remix_entry', 6, null, 2),
   ('remix_runner', 10, null, 0),
   ('remix_win', 12.2, null, 0),
+  ('tip_bonus', 100, null, 1),
   ('first_comment', 6, null, 0),
   ('comments_10', 8, null, 0),
   ('comments_100', 12.2, null, 0),
